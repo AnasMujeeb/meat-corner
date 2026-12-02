@@ -1687,6 +1687,8 @@ h1, h2, h3, h4, h5, h6 {
   touch-action: manipulation;
   cursor: pointer;
   font-family: var(--font-heading);
+  -webkit-text-stroke: 0.5px currentColor;
+  paint-order: stroke fill;
 }
 
 .category-bar__tab:active {
