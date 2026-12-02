@@ -1686,7 +1686,7 @@ h1, h2, h3, h4, h5, h6 {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   cursor: pointer;
-  font-family: var(--font-heading);
+  font-family: var(--font-mono);
 }
 
 .category-bar__tab:active {

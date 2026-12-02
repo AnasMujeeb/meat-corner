@@ -4,6 +4,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 @import '@fontsource/space-mono';
+@import '@fontsource/space-mono/latin-700.css';
 
 @font-face {
   font-family: 'OCR A Extended';
