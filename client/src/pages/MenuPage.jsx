@@ -22,6 +22,10 @@ import { MENU_CONTENT } from "../content/menu.js";
 import { BADGES } from "../constants/badges.js";
 import { FEATURES } from "../config/features.js";
 
+// client asked to hide temporarily; set to true to restore
+const SHOW_ALL_AND_FILTERS = false;
+const DEFAULT_START_CATEGORY = "premium-signature-dishes";
+
 const QUICK_TAGS = [
   { id: "all", labelKey: "menu.tagAll" },
   { id: "featured", labelKey: "menu.tagFeatured" },
@@ -56,11 +60,25 @@ export default function MenuPage({ initialMode }) {
   const [isTransitioning, setIsTransitioning] = useState(false);
   const transitionTimerRef = useRef(null);
   const menuStickyRef = useRef(null);
+  const categoryBarRef = useRef(null);
   const listContainerRef = useRef(null);
   const isFirstMountRef = useRef(true);
 
   const { data: settings } = useSettings();
   const { data: categories = [], isLoading: _catsLoading } = useCategories();
+
+  const effectiveCategory = useMemo(() => {
+    if (SHOW_ALL_AND_FILTERS) return categoryParam;
+    if (categoryParam) return categoryParam;
+    if (categories.length === 0) return "";
+    const match = categories.find(
+      (c) => c.slug === DEFAULT_START_CATEGORY || c._id === DEFAULT_START_CATEGORY
+    );
+    return (match || categories[0])?.slug || "";
+  }, [categoryParam, categories]);
+
+  const effectiveTag = SHOW_ALL_AND_FILTERS ? tagParam : "";
+  const isSearching = Boolean(searchQuery.trim());
 
   // Query params for current fetch
   const queryParams = useMemo(() => {
@@ -68,11 +86,11 @@ export default function MenuPage({ initialMode }) {
     if (badgeParam) {
       p.badge = badgeParam.toLowerCase();
     } else {
-      if (categoryParam) p.category = categoryParam;
-      if (tagParam && tagParam !== "all") p.tag = tagParam;
+      if (!isSearching && effectiveCategory) p.category = effectiveCategory;
+      if (effectiveTag && effectiveTag !== "all") p.tag = effectiveTag;
     }
     return p;
-  }, [categoryParam, tagParam, badgeParam, page]);
+  }, [effectiveCategory, effectiveTag, badgeParam, isSearching, page]);
 
   // placeholderData: keepPreviousData keeps old category items visible while the new
   // fetch is in-flight, preventing the blank/empty flash on mobile filter taps.
@@ -81,7 +99,7 @@ export default function MenuPage({ initialMode }) {
   });
 
   // Manage accumulated items for "Load More" pagination
-  const currentKey = `${categoryParam}__${tagParam}__${badgeParam}`;
+  const currentKey = `${isSearching ? "__search__" : effectiveCategory}__${effectiveTag}__${badgeParam}`;
 
   // Reset pagination and accumulated state cleanly when current filter key changes
   useEffect(() => {
@@ -95,7 +113,15 @@ export default function MenuPage({ initialMode }) {
     }
   }, [currentKey, lastQueryKey]);
 
-  // Reset scroll to list start on category change if scrolled past it
+  // Auto-scroll category bar to keep the active tab visible (LTR & RTL)
+  useEffect(() => {
+    const bar = categoryBarRef.current;
+    if (!bar || !effectiveCategory) return;
+    const activeTab = bar.querySelector(".category-bar__tab--active");
+    if (activeTab) {
+      activeTab.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+  }, [effectiveCategory, categories.length]);
   useEffect(() => {
     if (isFirstMountRef.current) {
       isFirstMountRef.current = false;
@@ -369,28 +395,31 @@ export default function MenuPage({ initialMode }) {
         <div className="menu-sticky" ref={menuStickyRef}>
           {/* ── Category Filter Strip ─────────────────────────────────────── */}
           <div
+            ref={categoryBarRef}
             className="category-bar"
             role="tablist"
             aria-label={t("menu.categoriesAria")}
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={!categoryParam}
-              className={`category-bar__tab${!categoryParam ? " category-bar__tab--active" : ""}`}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={(e) => handleTouchEnd(e, () => handleSelectCategory(""))}
-              onClick={() => handleOptimizedClick(() => handleSelectCategory(""))}
-            >
-              {t("menu.allCategories")}
-            </button>
+            {SHOW_ALL_AND_FILTERS && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!effectiveCategory}
+                className={`category-bar__tab${!effectiveCategory ? " category-bar__tab--active" : ""}`}
+                onTouchStart={handleTouchStart}
+                onTouchEnd={(e) => handleTouchEnd(e, () => handleSelectCategory(""))}
+                onClick={() => handleOptimizedClick(() => handleSelectCategory(""))}
+              >
+                {t("menu.allCategories")}
+              </button>
+            )}
             {categories.map((cat) => (
               <button
                 key={cat._id || cat.slug}
                 type="button"
                 role="tab"
-                aria-selected={categoryParam === cat.slug}
-                className={`category-bar__tab${categoryParam === cat.slug ? " category-bar__tab--active" : ""}`}
+                aria-selected={effectiveCategory === cat.slug}
+                className={`category-bar__tab${effectiveCategory === cat.slug ? " category-bar__tab--active" : ""}`}
                 onTouchStart={handleTouchStart}
                 onTouchEnd={(e) => handleTouchEnd(e, () => handleSelectCategory(cat.slug))}
                 onClick={() => handleOptimizedClick(() => handleSelectCategory(cat.slug))}
@@ -401,29 +430,31 @@ export default function MenuPage({ initialMode }) {
           </div>
 
           {/* ── Quick Tags Strip ────────────────────────────────────────── */}
-          <div className="quick-tags-bar">
-            <div className="site-container quick-tags-bar__inner">
-              {QUICK_TAGS.filter((tag) => {
-                if (!FEATURES.healthyPage && tag.id === "healthy") return false;
-                if (!FEATURES.kidsPage && tag.id === "kids") return false;
-                return true;
-              }).map((tag) => {
-                const isSelected = (!tagParam && tag.id === "all") || tagParam === tag.id;
-                return (
-                  <button
-                    key={tag.id}
-                    type="button"
-                    onTouchStart={handleTouchStart}
-                    onTouchEnd={(e) => handleTouchEnd(e, () => handleSelectTag(tag.id))}
-                    onClick={() => handleOptimizedClick(() => handleSelectTag(tag.id))}
-                    className={`quick-tags-bar__pill${isSelected ? " quick-tags-bar__pill--active" : ""}`}
-                  >
-                    {t(tag.labelKey)}
-                  </button>
-                );
-              })}
+          {SHOW_ALL_AND_FILTERS && (
+            <div className="quick-tags-bar">
+              <div className="site-container quick-tags-bar__inner">
+                {QUICK_TAGS.filter((tag) => {
+                  if (!FEATURES.healthyPage && tag.id === "healthy") return false;
+                  if (!FEATURES.kidsPage && tag.id === "kids") return false;
+                  return true;
+                }).map((tag) => {
+                  const isSelected = (!tagParam && tag.id === "all") || tagParam === tag.id;
+                  return (
+                    <button
+                      key={tag.id}
+                      type="button"
+                      onTouchStart={handleTouchStart}
+                      onTouchEnd={(e) => handleTouchEnd(e, () => handleSelectTag(tag.id))}
+                      onClick={() => handleOptimizedClick(() => handleSelectTag(tag.id))}
+                      className={`quick-tags-bar__pill${isSelected ? " quick-tags-bar__pill--active" : ""}`}
+                    >
+                      {t(tag.labelKey)}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
 
