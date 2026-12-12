@@ -5319,6 +5319,53 @@ h1, h2, h3, h4, h5, h6 {
   max-width: 100%;
 }
 
+/* ── Delivery-Apps-Only Menu View ─────────────────────────────────────── */
+.delivery-apps-only {
+  padding: 56px 0 96px;
+}
+
+.delivery-apps-only__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 20px;
+  min-height: 36vh;
+}
+
+.delivery-apps-only__label {
+  margin-bottom: 0;
+}
+
+.delivery-apps-only__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.delivery-apps-only__actions .delivery-pill {
+  flex: 1 1 150px;
+  min-height: 50px;
+  padding: 12px 20px;
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .delivery-apps-only {
+    padding: 36px 0 110px;
+  }
+
+  .delivery-apps-only__actions .delivery-pill {
+    flex: 1 1 100%;
+    min-height: 52px;
+    font-size: 15px;
+  }
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    BILINGUAL & RTL INFRASTRUCTURE (Phase 1)
    ═══════════════════════════════════════════════════════════════════════════ */
