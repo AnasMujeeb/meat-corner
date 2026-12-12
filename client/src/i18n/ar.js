@@ -72,6 +72,9 @@ export default {
   "mode.orderOnline": "اطلب الآن عبر التطبيقات:",
   "mode.viewOnlyBadge": "توصيل (للتصفح فقط)",
   "mode.orderOnKeeta": "اطلب عبر كيتا",
+  "mode.orderVia": "اطلب عبر {name}",
+  "mode.orderPartnerDesc": "اطلب مباشرة عبر تطبيق شريكنا",
+  "mode.orderNow": "اطلب الآن",
 
   // Food Card
   "foodCard.itemAria": "{name}، QAR {price}",

@@ -11,7 +11,7 @@ import FoodCard from "../components/FoodCard.jsx";
 import ModeChooser from "../components/ModeChooser.jsx";
 import ModeIndicatorBar from "../components/ModeIndicatorBar.jsx";
 import ModeTransitionView from "../components/ModeTransitionView.jsx";
-import MobileDeliveryBanner, { DeliveryPlatformActions } from "../components/MobileDeliveryBanner.jsx";
+import MobileDeliveryBanner, { DeliveryPlatformCards } from "../components/MobileDeliveryBanner.jsx";
 import PageMotionReel from "../components/PageMotionReel.jsx";
 import {
   StaggerContainer,
@@ -26,7 +26,7 @@ import { FEATURES } from "../config/features.js";
 const SHOW_ALL_AND_FILTERS = false;
 const DEFAULT_START_CATEGORY = "premium-signature-dishes";
 // client asked to show only delivery apps in delivery mode; set to true to restore the menu
-const SHOW_MENU_IN_DELIVERY = false;
+export const SHOW_MENU_IN_DELIVERY = false;
 
 const QUICK_TAGS = [
   { id: "all", labelKey: "menu.tagAll" },
@@ -327,7 +327,7 @@ export default function MenuPage({ initialMode }) {
           <section className="site-section delivery-apps-only" aria-label={t("mode.orderOnline")}>
             <div className="site-container delivery-apps-only__inner">
               <span className="eyebrow delivery-apps-only__label">{t("mode.orderOnline")}</span>
-              <DeliveryPlatformActions className="delivery-apps-only__actions" />
+              <DeliveryPlatformCards />
             </div>
           </section>
         ) : (

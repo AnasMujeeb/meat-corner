@@ -107,6 +107,74 @@ export function DeliveryPlatformActions({ className = "", ariaLabelPrefix = "" }
   );
 }
 
+export function DeliveryPlatformCards() {
+  const { data: settings = {} } = useSettings();
+  const { t, lang } = useLanguage();
+  const isRtl = lang === "ar";
+
+  const platforms = [
+    {
+      id: "talabat",
+      name: "Talabat",
+      url: settings?.socials?.talabat || "",
+      ariaLabel: t("footer.orderTalabat"),
+      Icon: TalabatIcon,
+    },
+    {
+      id: "snoonu",
+      name: "Snoonu",
+      url: settings?.socials?.snoonu || "",
+      ariaLabel: t("footer.orderSnoonu"),
+      Icon: SnoonuIcon,
+    },
+    {
+      id: "keeta",
+      name: "KeeTa",
+      url: settings?.socials?.keeta || "",
+      ariaLabel: t("mode.orderOnKeeta"),
+      Icon: KeetaIcon,
+    },
+  ].filter((p) => Boolean(p.url));
+
+  if (platforms.length === 0) return null;
+
+  return (
+    <div className="delivery-cards-grid">
+      {platforms.map(({ id, name, url, ariaLabel, Icon }) => (
+        <a
+          key={id}
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`delivery-card delivery-card--${id}`}
+          aria-label={ariaLabel}
+        >
+          <span className="delivery-card__deco" aria-hidden="true">
+            <Icon size={110} />
+          </span>
+          <div className="delivery-card__top">
+            <span className="delivery-card__icon">
+              <Icon size={34} />
+            </span>
+          </div>
+          <div className="delivery-card__body">
+            <h2 className="delivery-card__title">{t("mode.orderVia", { name })}</h2>
+            <p className="delivery-card__desc">{t("mode.orderPartnerDesc")}</p>
+          </div>
+          <div className="delivery-card__footer">
+            <span className="delivery-card__pill">
+              <span>{t("mode.orderNow")}</span>
+              <span className="delivery-card__arrow" aria-hidden="true">
+                {isRtl ? "←" : "→"}
+              </span>
+            </span>
+          </div>
+        </a>
+      ))}
+    </div>
+  );
+}
+
 /**
  * Inline delivery banner shown on mobile (<=768px) in delivery mode:
  * - Placed right under the mode bar
