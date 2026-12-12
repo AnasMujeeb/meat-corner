@@ -72,6 +72,9 @@ export default {
   "mode.orderOnline": "Order Online for Delivery:",
   "mode.viewOnlyBadge": "DELIVERY (VIEW ONLY)",
   "mode.orderOnKeeta": "Order on Keeta",
+  "mode.orderVia": "Order via {name}",
+  "mode.orderPartnerDesc": "Order directly through our partner app",
+  "mode.orderNow": "Order Now",
 
   // Food Card
   "foodCard.itemAria": "{name}, QAR {price}",

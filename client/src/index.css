@@ -5319,6 +5319,194 @@ h1, h2, h3, h4, h5, h6 {
   max-width: 100%;
 }
 
+/* ── Delivery-Apps-Only Menu View ─────────────────────────────────────── */
+.delivery-apps-only {
+  padding: 40px 0 96px;
+}
+
+.delivery-apps-only__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 24px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.delivery-apps-only__label {
+  margin-bottom: 0;
+}
+
+.delivery-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  width: 100%;
+}
+
+.delivery-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 24px;
+  min-height: 160px;
+  border-radius: 20px;
+  text-align: left;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(18, 18, 18, 0.12);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.delivery-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(18, 18, 18, 0.18);
+}
+
+.delivery-card:active {
+  transform: scale(0.985);
+}
+
+.delivery-card:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.delivery-card--talabat {
+  background: linear-gradient(135deg, #ff5a00 0%, #e04d00 100%);
+  color: #ffffff;
+}
+
+.delivery-card--snoonu {
+  background: linear-gradient(135deg, #d90217 0%, #b00012 100%);
+  color: #ffffff;
+}
+
+.delivery-card--keeta {
+  background: linear-gradient(135deg, #ffd100 0%, #f2bf00 100%);
+  color: #121212;
+}
+
+.delivery-card__deco {
+  position: absolute;
+  right: -14px;
+  bottom: -18px;
+  opacity: 0.15;
+  pointer-events: none;
+  transform: rotate(-10deg);
+}
+
+.delivery-card__top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+}
+
+.delivery-card__icon {
+  display: inline-flex;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.delivery-card__body {
+  position: relative;
+  z-index: 1;
+}
+
+.delivery-card__title {
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0 0 4px;
+  color: inherit;
+}
+
+.delivery-card__desc {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.4;
+  margin: 0;
+  color: inherit;
+  opacity: 0.9;
+  max-width: none;
+}
+
+.delivery-card__footer {
+  position: relative;
+  z-index: 1;
+  margin-top: 4px;
+}
+
+.delivery-card__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  color: #121212;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.delivery-card--talabat .delivery-card__pill {
+  color: #d94800;
+}
+
+.delivery-card--snoonu .delivery-card__pill {
+  color: #c20014;
+}
+
+.delivery-card--keeta .delivery-card__pill {
+  color: #121212;
+}
+
+[dir="rtl"] .delivery-card {
+  text-align: right;
+}
+
+[dir="rtl"] .delivery-card__deco {
+  right: auto;
+  left: -14px;
+  transform: rotate(10deg);
+}
+
+@media (min-width: 900px) {
+  .delivery-apps-only__inner {
+    max-width: 1100px;
+  }
+
+  .delivery-cards-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  .delivery-apps-only {
+    padding: 28px 0 112px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .delivery-card {
+    transition: none;
+  }
+  .delivery-card:hover,
+  .delivery-card:active {
+    transform: none;
+  }
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    BILINGUAL & RTL INFRASTRUCTURE (Phase 1)
    ═══════════════════════════════════════════════════════════════════════════ */

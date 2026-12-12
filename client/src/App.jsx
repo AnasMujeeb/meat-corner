@@ -1,5 +1,5 @@
 import { useState, lazy, Suspense } from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CartProvider } from "./context/CartProvider.jsx";
 import { LanguageProvider } from "./context/LanguageProvider.jsx";
@@ -12,6 +12,7 @@ import Footer from "./components/Footer.jsx";
 import CartDrawer from "./components/CartDrawer.jsx";
 import MobileBottomNav from "./components/MobileBottomNav.jsx";
 import DeliveryBottomBar from "./components/DeliveryBottomBar.jsx";
+import { SHOW_MENU_IN_DELIVERY } from "./pages/MenuPage.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
 
@@ -67,6 +68,10 @@ function PageLoader() {
 function AppContent() {
   const [cartOpen, setCartOpen] = useState(false);
   const { isDelivery } = useMode();
+  const { pathname } = useLocation();
+  // client asked to hide here; new cards replace it
+  const isDeliveryMenuRoute = pathname === "/menu/delivery" || (pathname === "/menu" && isDelivery);
+  const hideDeliveryBottomBar = !isDelivery || (isDeliveryMenuRoute && !SHOW_MENU_IN_DELIVERY);
 
   return (
     <div className={`site-wrapper${isDelivery ? " mode--delivery" : " mode--dine-in"}`} style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
@@ -74,7 +79,7 @@ function AppContent() {
       <Header onCartOpen={() => setCartOpen(true)} />
 
       {/* Main View with Suspense code splitting + ErrorBoundary */}
-      <main id="main-content" style={{ flex: 1, paddingBottom: isDelivery ? "70px" : undefined }}>
+      <main id="main-content" style={{ flex: 1, paddingBottom: !hideDeliveryBottomBar ? "70px" : undefined }}>
         <ErrorBoundary>
           <Suspense fallback={<PageLoader />}>
             <Routes>
@@ -95,7 +100,7 @@ function AppContent() {
       </main>
 
       {/* Delivery Bottom Sticky Bar — always mounted, CSS shows/hides */}
-      <DeliveryBottomBar hidden={!isDelivery} />
+      <DeliveryBottomBar hidden={hideDeliveryBottomBar} />
 
       {/* Footer */}
       <Footer />

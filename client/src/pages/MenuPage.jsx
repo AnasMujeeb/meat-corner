@@ -11,7 +11,7 @@ import FoodCard from "../components/FoodCard.jsx";
 import ModeChooser from "../components/ModeChooser.jsx";
 import ModeIndicatorBar from "../components/ModeIndicatorBar.jsx";
 import ModeTransitionView from "../components/ModeTransitionView.jsx";
-import MobileDeliveryBanner from "../components/MobileDeliveryBanner.jsx";
+import MobileDeliveryBanner, { DeliveryPlatformCards } from "../components/MobileDeliveryBanner.jsx";
 import PageMotionReel from "../components/PageMotionReel.jsx";
 import {
   StaggerContainer,
@@ -25,6 +25,8 @@ import { FEATURES } from "../config/features.js";
 // client asked to hide temporarily; set to true to restore
 const SHOW_ALL_AND_FILTERS = false;
 const DEFAULT_START_CATEGORY = "premium-signature-dishes";
+// client asked to show only delivery apps in delivery mode; set to true to restore the menu
+export const SHOW_MENU_IN_DELIVERY = false;
 
 const QUICK_TAGS = [
   { id: "all", labelKey: "menu.tagAll" },
@@ -66,6 +68,7 @@ export default function MenuPage({ initialMode }) {
 
   const { data: settings } = useSettings();
   const { data: categories = [], isLoading: _catsLoading } = useCategories();
+  const isDeliveryAppsOnly = mode === "delivery" && !SHOW_MENU_IN_DELIVERY;
 
   const effectiveCategory = useMemo(() => {
     if (SHOW_ALL_AND_FILTERS) return categoryParam;
@@ -96,6 +99,7 @@ export default function MenuPage({ initialMode }) {
   // fetch is in-flight, preventing the blank/empty flash on mobile filter taps.
   const { data: menuData, isLoading: itemsLoading, isFetching } = useMenu(queryParams, {
     placeholderData: keepPreviousData,
+    enabled: !isDeliveryAppsOnly,
   });
 
   // Manage accumulated items for "Load More" pagination
@@ -313,13 +317,22 @@ export default function MenuPage({ initialMode }) {
       <section className="site-section site-section--compact" style={{ paddingBottom: 0 }}>
         <div className="site-container">
           <ModeIndicatorBar />
-          {mode === "delivery" && <MobileDeliveryBanner />}
+          {!isDeliveryAppsOnly && mode === "delivery" && <MobileDeliveryBanner />}
         </div>
       </section>
 
       {/* ── Animated Mode Content Area ── */}
       <ModeTransitionView>
-        <section className="site-section site-section--compact" style={{ paddingTop: 0, paddingBottom: 0 }}>
+        {isDeliveryAppsOnly ? (
+          <section className="site-section delivery-apps-only" aria-label={t("mode.orderOnline")}>
+            <div className="site-container delivery-apps-only__inner">
+              <span className="eyebrow delivery-apps-only__label">{t("mode.orderOnline")}</span>
+              <DeliveryPlatformCards />
+            </div>
+          </section>
+        ) : (
+          <>
+            <section className="site-section site-section--compact" style={{ paddingTop: 0, paddingBottom: 0 }}>
           <div className="site-container">
             <div className="site-section__header menu-header-wrap" style={{ marginBottom: 20 }}>
             <motion.div
@@ -551,10 +564,12 @@ export default function MenuPage({ initialMode }) {
           )}
         </div>
       </section>
+          </>
+        )}
       </ModeTransitionView>
 
       {/* Item Detail Modal */}
-      {selectedItem && (
+      {!isDeliveryAppsOnly && selectedItem && (
         <ItemModal
           item={selectedItem}
           categoryName={selectedCatName}
