@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useCategories, useMenu, useSettings } from "../api/queries.js";
@@ -12,6 +12,7 @@ import ModeChooser from "../components/ModeChooser.jsx";
 import ModeIndicatorBar from "../components/ModeIndicatorBar.jsx";
 import ModeTransitionView from "../components/ModeTransitionView.jsx";
 import MobileDeliveryBanner, { DeliveryPlatformCards } from "../components/MobileDeliveryBanner.jsx";
+import CategoryHeroVideo from "../components/CategoryHeroVideo.jsx";
 import PageMotionReel from "../components/PageMotionReel.jsx";
 import {
   StaggerContainer,
@@ -27,6 +28,10 @@ const SHOW_ALL_AND_FILTERS = false;
 const DEFAULT_START_CATEGORY = "premium-signature-dishes";
 // client asked to show only delivery apps in delivery mode; set to true to restore the menu
 export const SHOW_MENU_IN_DELIVERY = false;
+// client asked for a categories grid landing in dine-in, no slider; set to false to restore the previous behavior (opens on Premium Signature Dishes with the slider)
+const SHOW_CATEGORY_GRID = true;
+// client video banner on dine-in categories landing; set to false to hide
+const SHOW_CATEGORY_VIDEO = true;
 
 const QUICK_TAGS = [
   { id: "all", labelKey: "menu.tagAll" },
@@ -69,8 +74,12 @@ export default function MenuPage({ initialMode }) {
   const { data: settings } = useSettings();
   const { data: categories = [], isLoading: _catsLoading } = useCategories();
   const isDeliveryAppsOnly = mode === "delivery" && !SHOW_MENU_IN_DELIVERY;
+  const isCategoryGridEnabled = SHOW_CATEGORY_GRID && mode === "dine-in";
+  const isSearching = Boolean(searchQuery.trim());
+  const showCategoriesGrid = isCategoryGridEnabled && !categoryParam && !badgeParam && !isSearching;
 
   const effectiveCategory = useMemo(() => {
+    if (isCategoryGridEnabled) return categoryParam;
     if (SHOW_ALL_AND_FILTERS) return categoryParam;
     if (categoryParam) return categoryParam;
     if (categories.length === 0) return "";
@@ -78,10 +87,9 @@ export default function MenuPage({ initialMode }) {
       (c) => c.slug === DEFAULT_START_CATEGORY || c._id === DEFAULT_START_CATEGORY
     );
     return (match || categories[0])?.slug || "";
-  }, [categoryParam, categories]);
+  }, [isCategoryGridEnabled, categoryParam, categories]);
 
   const effectiveTag = SHOW_ALL_AND_FILTERS ? tagParam : "";
-  const isSearching = Boolean(searchQuery.trim());
 
   // Query params for current fetch
   const queryParams = useMemo(() => {
@@ -99,7 +107,7 @@ export default function MenuPage({ initialMode }) {
   // fetch is in-flight, preventing the blank/empty flash on mobile filter taps.
   const { data: menuData, isLoading: itemsLoading, isFetching } = useMenu(queryParams, {
     placeholderData: keepPreviousData,
-    enabled: !isDeliveryAppsOnly,
+    enabled: !isDeliveryAppsOnly && !showCategoriesGrid,
   });
 
   // Manage accumulated items for "Load More" pagination
@@ -332,6 +340,11 @@ export default function MenuPage({ initialMode }) {
           </section>
         ) : (
           <>
+            {SHOW_CATEGORY_VIDEO && showCategoriesGrid && (
+              <div className="site-container">
+                <CategoryHeroVideo />
+              </div>
+            )}
             <section className="site-section site-section--compact" style={{ paddingTop: 0, paddingBottom: 0 }}>
           <div className="site-container">
             <div className="site-section__header menu-header-wrap" style={{ marginBottom: 20 }}>
@@ -374,7 +387,7 @@ export default function MenuPage({ initialMode }) {
       )}
 
       {/* ── Category Filter Strip & Quick Tags OR Badge Filter Banner ── */}
-      {activeBadge ? (
+      {!isCategoryGridEnabled && (activeBadge ? (
         <motion.div
           className="menu-badge-banner"
           initial={{ opacity: 0, y: 12 }}
@@ -469,11 +482,84 @@ export default function MenuPage({ initialMode }) {
             </div>
           )}
         </div>
-      )}
+      ))}
 
-      {/* ── Menu Grid Listing ────────────────────────────────────────── */}
+      {/* ── Categories Grid OR Menu Grid Listing ──────────────────────── */}
+      {showCategoriesGrid ? (
+        <section className="site-section site-section--menu-list menu-category-grid-section" ref={listContainerRef}>
+          <div className="site-container">
+            {_catsLoading ? (
+              <div className="menu-category-grid">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div key={i} className="menu-category-card menu-category-card--skeleton skeleton" />
+                ))}
+              </div>
+            ) : (
+              <div className="menu-category-grid">
+                {categories.map((cat, idx) => {
+                  const catName = localized(cat, "name", lang);
+                  return (
+                    <Link
+                      key={cat._id || cat.slug}
+                      to={`/menu/dine-in?category=${encodeURIComponent(cat.slug)}`}
+                      className="menu-category-card"
+                      onClick={() => window.scrollTo({ top: 0, behavior: "auto" })}
+                    >
+                      <div className="menu-category-card__media">
+                        {cat.image ? (
+                          <img
+                            src={cat.image}
+                            alt={catName}
+                            className="menu-category-card__img"
+                            loading={idx < 4 ? "eager" : "lazy"}
+                            decoding="async"
+                          />
+                        ) : (
+                          <div className="menu-category-card__placeholder" aria-hidden="true">
+                            {settings?.logo ? (
+                              <img src={settings.logo} alt="" className="menu-category-card__placeholder-logo" />
+                            ) : (
+                              <span className="menu-category-card__placeholder-text">MEAT CORNER</span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                      <div className="menu-category-card__body">
+                        <span className="menu-category-card__title">{catName}</span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+      ) : (
       <section className="site-section site-section--menu-list" ref={listContainerRef}>
         <div className="site-container">
+          {isCategoryGridEnabled && (categoryParam || activeBadge) && (
+            <div className="menu-category-topbar">
+              <Link
+                to="/menu/dine-in"
+                className="btn btn--outline btn--sm menu-back-btn"
+                onClick={() => setSearchQuery("")}
+              >
+                <span aria-hidden="true">{lang === "ar" ? "→" : "←"}</span>
+                <span>{t("menu.backToCategories")}</span>
+              </Link>
+              {!isSearching && (
+                <h2 className="heading-md menu-category-heading">
+                  {activeBadge
+                    ? activeBadge.label
+                    : localized(
+                        categories.find((c) => c.slug === categoryParam || c._id === categoryParam) || {},
+                        "name",
+                        lang
+                      )}
+                </h2>
+              )}
+            </div>
+          )}
           {/* Show skeleton during initial load, active filter transition, or fetch */}
           {(itemsLoading && page === 1) || isTransitioning || (isFetching && page === 1 && filteredItems.length === 0) ? (
             <div className="menu-section-grid">
@@ -517,7 +603,7 @@ export default function MenuPage({ initialMode }) {
           ) : (
             <StaggerContainer
               key={`${categoryParam}__${tagParam}__${badgeParam}__${page}`}
-              className="menu-section-grid"
+              className={`menu-section-grid${categoryParam && !isSearching && !badgeParam ? " menu-section-grid--single-category" : ""}`}
               staggerDelay={0.04}
               animate="visible"
             >
@@ -564,6 +650,7 @@ export default function MenuPage({ initialMode }) {
           )}
         </div>
       </section>
+      )}
           </>
         )}
       </ModeTransitionView>
