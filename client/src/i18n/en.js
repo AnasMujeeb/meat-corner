@@ -169,6 +169,8 @@ export default {
   "menu.categoriesAria": "Menu categories",
   "menu.allCategories": "All Categories",
   "menu.backToCategories": "All categories",
+  "menu.pauseVideo": "Pause video",
+  "menu.playVideo": "Play video",
   "menu.tagAll": "All Items",
   "menu.tagFeatured": "Featured",
   "menu.tagHealthy": "Healthy",

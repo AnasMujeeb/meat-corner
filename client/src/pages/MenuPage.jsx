@@ -12,6 +12,7 @@ import ModeChooser from "../components/ModeChooser.jsx";
 import ModeIndicatorBar from "../components/ModeIndicatorBar.jsx";
 import ModeTransitionView from "../components/ModeTransitionView.jsx";
 import MobileDeliveryBanner, { DeliveryPlatformCards } from "../components/MobileDeliveryBanner.jsx";
+import CategoryHeroVideo from "../components/CategoryHeroVideo.jsx";
 import PageMotionReel from "../components/PageMotionReel.jsx";
 import {
   StaggerContainer,
@@ -29,6 +30,8 @@ const DEFAULT_START_CATEGORY = "premium-signature-dishes";
 export const SHOW_MENU_IN_DELIVERY = false;
 // client asked for a categories grid landing in dine-in, no slider; set to false to restore the previous behavior (opens on Premium Signature Dishes with the slider)
 const SHOW_CATEGORY_GRID = true;
+// client video banner on dine-in categories landing; set to false to hide
+const SHOW_CATEGORY_VIDEO = true;
 
 const QUICK_TAGS = [
   { id: "all", labelKey: "menu.tagAll" },
@@ -337,6 +340,11 @@ export default function MenuPage({ initialMode }) {
           </section>
         ) : (
           <>
+            {SHOW_CATEGORY_VIDEO && showCategoriesGrid && (
+              <div className="site-container">
+                <CategoryHeroVideo />
+              </div>
+            )}
             <section className="site-section site-section--compact" style={{ paddingTop: 0, paddingBottom: 0 }}>
           <div className="site-container">
             <div className="site-section__header menu-header-wrap" style={{ marginBottom: 20 }}>

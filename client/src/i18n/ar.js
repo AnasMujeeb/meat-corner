@@ -169,6 +169,8 @@ export default {
   "menu.categoriesAria": "فئات القائمة",
   "menu.allCategories": "جميع الفئات",
   "menu.backToCategories": "كل الأقسام",
+  "menu.pauseVideo": "إيقاف الفيديو",
+  "menu.playVideo": "تشغيل الفيديو",
   "menu.tagAll": "جميع الأصناف",
   "menu.tagFeatured": "المميز",
   "menu.tagHealthy": "صحي",

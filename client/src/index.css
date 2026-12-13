@@ -5771,6 +5771,88 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+/* ── Dine-In Categories Hero Video Banner ─────────────────────────────── */
+.category-hero-video-wrap {
+  margin-bottom: 20px;
+}
+
+.category-hero-video {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 21 / 9;
+  max-height: 440px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 8px 28px rgba(18, 18, 18, 0.1);
+}
+
+.category-hero-video__media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.category-hero-video__fade {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 22%;
+  background: linear-gradient(to bottom, transparent 0%, var(--paper) 100%);
+  pointer-events: none;
+}
+
+.category-hero-video__toggle {
+  position: absolute;
+  bottom: 12px;
+  inset-inline-start: 12px;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 50%;
+  background: rgba(18, 18, 18, 0.65);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.category-hero-video__toggle:hover {
+  background: rgba(18, 18, 18, 0.85);
+}
+
+.category-hero-video__toggle:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 639px) {
+  .category-hero-video-wrap {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    margin-bottom: 12px;
+  }
+
+  .category-hero-video {
+    aspect-ratio: 4 / 3;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .category-hero-video__fade {
+    height: 38%;
+  }
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    BILINGUAL & RTL INFRASTRUCTURE (Phase 1)
    ═══════════════════════════════════════════════════════════════════════════ */
