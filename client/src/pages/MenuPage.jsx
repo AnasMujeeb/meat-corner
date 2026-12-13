@@ -595,7 +595,7 @@ export default function MenuPage({ initialMode }) {
           ) : (
             <StaggerContainer
               key={`${categoryParam}__${tagParam}__${badgeParam}__${page}`}
-              className="menu-section-grid"
+              className={`menu-section-grid${categoryParam && !isSearching && !badgeParam ? " menu-section-grid--single-category" : ""}`}
               staggerDelay={0.04}
               animate="visible"
             >
