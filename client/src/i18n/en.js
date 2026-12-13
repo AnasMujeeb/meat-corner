@@ -168,6 +168,7 @@ export default {
   "menu.showFullMenuBtn": "SHOW FULL MENU",
   "menu.categoriesAria": "Menu categories",
   "menu.allCategories": "All Categories",
+  "menu.backToCategories": "All categories",
   "menu.tagAll": "All Items",
   "menu.tagFeatured": "Featured",
   "menu.tagHealthy": "Healthy",

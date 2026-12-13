@@ -168,6 +168,7 @@ export default {
   "menu.showFullMenuBtn": "عرض القائمة الكاملة",
   "menu.categoriesAria": "فئات القائمة",
   "menu.allCategories": "جميع الفئات",
+  "menu.backToCategories": "كل الأقسام",
   "menu.tagAll": "جميع الأصناف",
   "menu.tagFeatured": "المميز",
   "menu.tagHealthy": "صحي",
