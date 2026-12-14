@@ -5806,6 +5806,8 @@ h1, h2, h3, h4, h5, h6 {
   object-fit: cover;
   object-position: center;
   display: block;
+  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
 }
 
 .category-hero-video__fade {
@@ -5851,7 +5853,8 @@ h1, h2, h3, h4, h5, h6 {
   .category-hero-video-wrap {
     width: 100vw;
     margin-inline: calc(50% - 50vw);
-    margin-bottom: 18px;
+    margin-bottom: 20px;
+    background: var(--paper);
   }
 
   .category-hero-video {
@@ -5861,6 +5864,11 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: 0;
     box-shadow: none;
     transform: none;
+  }
+
+  .category-hero-video__media {
+    -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
   }
 
   .category-hero-video__fade {
