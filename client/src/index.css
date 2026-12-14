@@ -5798,9 +5798,9 @@ h1, h2, h3, h4, h5, h6 {
 .category-hero-video__fade {
   position: absolute;
   inset-inline: 0;
-  bottom: 0;
-  height: 22%;
-  background: linear-gradient(to bottom, transparent 0%, var(--paper) 100%);
+  bottom: -2px;
+  height: 14%;
+  background: linear-gradient(to bottom, transparent 0%, var(--paper) 92%, var(--paper) 100%);
   pointer-events: none;
 }
 
@@ -5838,7 +5838,7 @@ h1, h2, h3, h4, h5, h6 {
   .category-hero-video-wrap {
     width: 100vw;
     margin-inline: calc(50% - 50vw);
-    margin-bottom: 12px;
+    margin-bottom: 18px;
   }
 
   .category-hero-video {
@@ -5849,7 +5849,7 @@ h1, h2, h3, h4, h5, h6 {
   }
 
   .category-hero-video__fade {
-    height: 38%;
+    height: 22%;
   }
 }
 

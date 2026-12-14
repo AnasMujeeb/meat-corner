@@ -32,6 +32,8 @@ export const SHOW_MENU_IN_DELIVERY = false;
 const SHOW_CATEGORY_GRID = true;
 // client video banner on dine-in categories landing; set to false to hide
 const SHOW_CATEGORY_VIDEO = true;
+// client asked to hide the OUR SELECTION text; set to true to restore
+const SHOW_MENU_EYEBROW = false;
 
 const QUICK_TAGS = [
   { id: "all", labelKey: "menu.tagAll" },
@@ -353,7 +355,7 @@ export default function MenuPage({ initialMode }) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, ease: LUXURY_EASE }}
             >
-              <span className="eyebrow">{t("menu.eyebrow")}</span>
+              {SHOW_MENU_EYEBROW && <span className="eyebrow">{t("menu.eyebrow")}</span>}
               <h1 className="heading-lg">{t("menu.heading")}</h1>
             </motion.div>
 
