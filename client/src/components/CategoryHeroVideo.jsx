@@ -8,6 +8,9 @@ import { useLanguage } from "../hooks/useLanguage.js";
  * - Respects prefers-reduced-motion, pauses when tab is hidden or out of view,
  *   and hides itself cleanly if the video fails to load.
  */
+// client asked to hide the pause button; set to true to restore
+const SHOW_VIDEO_TOGGLE = false;
+
 export default function CategoryHeroVideo() {
   const { t } = useLanguage();
   const videoRef = useRef(null);
@@ -143,23 +146,25 @@ export default function CategoryHeroVideo() {
           aria-hidden="true"
         />
         <div className="category-hero-video__fade" aria-hidden="true" />
-        <button
-          type="button"
-          className="category-hero-video__toggle"
-          onClick={handleTogglePlay}
-          aria-label={isPlaying ? t("menu.pauseVideo") : t("menu.playVideo")}
-        >
-          {isPlaying ? (
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
-              <rect x="2" y="1.5" width="3.5" height="11" rx="1" />
-              <rect x="8.5" y="1.5" width="3.5" height="11" rx="1" />
-            </svg>
-          ) : (
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
-              <path d="M3 1.8a.6.6 0 0 1 .9-.52l8.4 5.2a.6.6 0 0 1 0 1.04l-8.4 5.2A.6.6 0 0 1 3 12.2V1.8z" />
-            </svg>
-          )}
-        </button>
+        {SHOW_VIDEO_TOGGLE && (
+          <button
+            type="button"
+            className="category-hero-video__toggle"
+            onClick={handleTogglePlay}
+            aria-label={isPlaying ? t("menu.pauseVideo") : t("menu.playVideo")}
+          >
+            {isPlaying ? (
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+                <rect x="2" y="1.5" width="3.5" height="11" rx="1" />
+                <rect x="8.5" y="1.5" width="3.5" height="11" rx="1" />
+              </svg>
+            ) : (
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+                <path d="M3 1.8a.6.6 0 0 1 .9-.52l8.4 5.2a.6.6 0 0 1 0 1.04l-8.4 5.2A.6.6 0 0 1 3 12.2V1.8z" />
+              </svg>
+            )}
+          </button>
+        )}
       </div>
     </div>
   );
