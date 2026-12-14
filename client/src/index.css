@@ -5787,6 +5787,15 @@ h1, h2, h3, h4, h5, h6 {
   margin-bottom: 20px;
 }
 
+.menu-header-wrap {
+  position: relative;
+  z-index: 2;
+}
+
+.menu-header-wrap .heading-lg {
+  line-height: 1.25;
+}
+
 .category-hero-video {
   position: relative;
   width: 100%;
