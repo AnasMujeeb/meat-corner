@@ -34,6 +34,8 @@ const SHOW_CATEGORY_GRID = true;
 const SHOW_CATEGORY_VIDEO = true;
 // client asked to hide the OUR SELECTION text; set to true to restore
 const SHOW_MENU_EYEBROW = false;
+// client asked to move the Switch to delivery button below the categories grid; set to false to restore it to the top
+const SWITCH_AT_BOTTOM_ON_LANDING = true;
 
 const QUICK_TAGS = [
   { id: "all", labelKey: "menu.tagAll" },
@@ -79,6 +81,7 @@ export default function MenuPage({ initialMode }) {
   const isCategoryGridEnabled = SHOW_CATEGORY_GRID && mode === "dine-in";
   const isSearching = Boolean(searchQuery.trim());
   const showCategoriesGrid = isCategoryGridEnabled && !categoryParam && !badgeParam && !isSearching;
+  const showSwitchAtBottom = SWITCH_AT_BOTTOM_ON_LANDING && showCategoriesGrid;
 
   const effectiveCategory = useMemo(() => {
     if (isCategoryGridEnabled) return categoryParam;
@@ -324,12 +327,14 @@ export default function MenuPage({ initialMode }) {
   return (
     <div className="menu-page">
       {/* ── Mode Bar Header Area (Fixed/Unanimating) ── */}
-      <section className="site-section site-section--compact" style={{ paddingBottom: 0 }}>
-        <div className="site-container">
-          <ModeIndicatorBar />
-          {!isDeliveryAppsOnly && mode === "delivery" && <MobileDeliveryBanner />}
-        </div>
-      </section>
+      {!showSwitchAtBottom && (
+        <section className="site-section site-section--compact" style={{ paddingBottom: 0 }}>
+          <div className="site-container">
+            <ModeIndicatorBar />
+            {!isDeliveryAppsOnly && mode === "delivery" && <MobileDeliveryBanner />}
+          </div>
+        </section>
+      )}
 
       {/* ── Animated Mode Content Area ── */}
       <ModeTransitionView>
@@ -347,7 +352,16 @@ export default function MenuPage({ initialMode }) {
                 <CategoryHeroVideo />
               </div>
             )}
-            <section className="site-section site-section--compact" style={{ paddingTop: 0, paddingBottom: 0 }}>
+            <section
+              className={`site-section site-section--compact${
+                showCategoriesGrid && SHOW_CATEGORY_VIDEO ? " menu-section--after-video" : ""
+              }`}
+              style={
+                showCategoriesGrid && SHOW_CATEGORY_VIDEO
+                  ? { paddingBottom: 0 }
+                  : { paddingTop: 0, paddingBottom: 0 }
+              }
+            >
           <div className="site-container">
             <div className="site-section__header menu-header-wrap" style={{ marginBottom: 20 }}>
             <motion.div
@@ -532,6 +546,11 @@ export default function MenuPage({ initialMode }) {
                     </Link>
                   );
                 })}
+              </div>
+            )}
+            {showSwitchAtBottom && (
+              <div className="menu-landing-switch-bottom">
+                <ModeIndicatorBar />
               </div>
             )}
           </div>

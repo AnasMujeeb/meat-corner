@@ -5637,6 +5637,17 @@ h1, h2, h3, h4, h5, h6 {
   margin: 0;
 }
 
+.menu-landing-switch-bottom {
+  margin-top: 32px;
+  display: flex;
+  justify-content: center;
+}
+
+.menu-landing-switch-bottom .mode-indicator-bar {
+  margin-bottom: 0;
+  justify-content: center;
+}
+
 @media (min-width: 640px) {
   .menu-category-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -5776,6 +5787,39 @@ h1, h2, h3, h4, h5, h6 {
   margin-bottom: 20px;
 }
 
+.menu-header-wrap {
+  position: relative;
+  z-index: 2;
+  overflow: visible;
+  height: auto;
+  max-height: none;
+}
+
+.menu-section--after-video {
+  border-top: 0 !important;
+  border-bottom: 0;
+  box-shadow: none;
+  padding-top: 24px;
+}
+
+.menu-section--after-video::before,
+.menu-section--after-video::after {
+  content: none;
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .menu-section--after-video {
+    padding-top: 18px;
+  }
+}
+
+.menu-header-wrap .heading-lg {
+  line-height: 1.3;
+  padding-block: 0.15em;
+  overflow: visible;
+}
+
 .category-hero-video {
   position: relative;
   width: 100%;
@@ -5795,15 +5839,12 @@ h1, h2, h3, h4, h5, h6 {
   object-fit: cover;
   object-position: center;
   display: block;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 94%, rgba(0, 0, 0, 0.35) 97%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 94%, rgba(0, 0, 0, 0.35) 97%, transparent 100%);
 }
 
 .category-hero-video__fade {
-  position: absolute;
-  inset-inline: 0;
-  bottom: -2px;
-  height: 14%;
-  background: linear-gradient(to bottom, transparent 0%, var(--paper) 92%, var(--paper) 100%);
-  pointer-events: none;
+  display: none;
 }
 
 .category-hero-video__toggle {
@@ -5840,19 +5881,22 @@ h1, h2, h3, h4, h5, h6 {
   .category-hero-video-wrap {
     width: 100vw;
     margin-inline: calc(50% - 50vw);
-    margin-bottom: 18px;
+    margin-bottom: 20px;
+    background: var(--paper);
   }
 
   .category-hero-video {
-    aspect-ratio: 4 / 3;
-    max-height: none;
+    aspect-ratio: 9 / 16;
+    max-height: 78vh;
+    max-height: 78svh;
     border-radius: 0;
     box-shadow: none;
     transform: none;
   }
 
-  .category-hero-video__fade {
-    height: 22%;
+  .category-hero-video__media {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 88%, rgba(0, 0, 0, 0.35) 95%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 88%, rgba(0, 0, 0, 0.35) 95%, transparent 100%);
   }
 }
 

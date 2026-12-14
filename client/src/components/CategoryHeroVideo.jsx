@@ -49,10 +49,10 @@ export default function CategoryHeroVideo() {
     };
   }, []);
 
-  const src = isDesktop ? "/videos/category-banner.mp4" : "/videos/category-banner-mobile.mp4";
+  const src = isDesktop ? "/videos/category-banner.mp4" : "/videos/category-banner-portrait.mp4";
   const poster = isDesktop
     ? "/videos/category-banner-poster.webp"
-    : "/videos/category-banner-poster-mobile.webp";
+    : "/videos/category-banner-portrait-poster.webp";
 
   // IntersectionObserver + tab visibility pause/resume
   useEffect(() => {
