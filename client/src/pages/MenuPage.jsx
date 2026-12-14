@@ -352,7 +352,16 @@ export default function MenuPage({ initialMode }) {
                 <CategoryHeroVideo />
               </div>
             )}
-            <section className="site-section site-section--compact" style={{ paddingTop: 0, paddingBottom: 0 }}>
+            <section
+              className={`site-section site-section--compact${
+                showCategoriesGrid && SHOW_CATEGORY_VIDEO ? " menu-section--after-video" : ""
+              }`}
+              style={
+                showCategoriesGrid && SHOW_CATEGORY_VIDEO
+                  ? { paddingBottom: 0 }
+                  : { paddingTop: 0, paddingBottom: 0 }
+              }
+            >
           <div className="site-container">
             <div className="site-section__header menu-header-wrap" style={{ marginBottom: 20 }}>
             <motion.div
