@@ -5637,6 +5637,17 @@ h1, h2, h3, h4, h5, h6 {
   margin: 0;
 }
 
+.menu-landing-switch-bottom {
+  margin-top: 32px;
+  display: flex;
+  justify-content: center;
+}
+
+.menu-landing-switch-bottom .mode-indicator-bar {
+  margin-bottom: 0;
+  justify-content: center;
+}
+
 @media (min-width: 640px) {
   .menu-category-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -5844,8 +5855,9 @@ h1, h2, h3, h4, h5, h6 {
   }
 
   .category-hero-video {
-    aspect-ratio: 4 / 3;
-    max-height: none;
+    aspect-ratio: 9 / 16;
+    max-height: 78vh;
+    max-height: 78svh;
     border-radius: 0;
     box-shadow: none;
     transform: none;
