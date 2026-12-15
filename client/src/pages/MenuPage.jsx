@@ -2,10 +2,11 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { keepPreviousData } from "@tanstack/react-query";
-import { useCategories, useMenu, useSettings } from "../api/queries.js";
+import { useCategories, useMenu, useAllMenuForSearch, useSettings } from "../api/queries.js";
 import { useLanguage } from "../hooks/useLanguage.js";
 import { useMode } from "../hooks/useMode.js";
 import { localized } from "../utils/localization.js";
+import { filterAndSortMenuItems } from "../utils/menuSearch.js";
 import ItemModal from "../components/ItemModal.jsx";
 import FoodCard from "../components/FoodCard.jsx";
 import ModeChooser from "../components/ModeChooser.jsx";
@@ -65,6 +66,7 @@ export default function MenuPage({ initialMode }) {
   const [accumulatedItems, setAccumulatedItems] = useState([]);
   const [lastQueryKey, setLastQueryKey] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState(null);
   const [selectedCatName, setSelectedCatName] = useState("");
   // Tracks whether we are mid-transition between filter changes (show skeleton, not empty state)
@@ -82,6 +84,17 @@ export default function MenuPage({ initialMode }) {
   const isSearching = Boolean(searchQuery.trim());
   const showCategoriesGrid = isCategoryGridEnabled && !categoryParam && !badgeParam && !isSearching;
   const showSwitchAtBottom = SWITCH_AT_BOTTOM_ON_LANDING && showCategoriesGrid;
+
+  useEffect(() => {
+    if (!searchQuery.trim()) {
+      setDebouncedSearchQuery("");
+      return;
+    }
+    const timer = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   const effectiveCategory = useMemo(() => {
     if (isCategoryGridEnabled) return categoryParam;
@@ -102,21 +115,30 @@ export default function MenuPage({ initialMode }) {
     if (badgeParam) {
       p.badge = badgeParam.toLowerCase();
     } else {
-      if (!isSearching && effectiveCategory) p.category = effectiveCategory;
+      if (effectiveCategory) p.category = effectiveCategory;
       if (effectiveTag && effectiveTag !== "all") p.tag = effectiveTag;
     }
     return p;
-  }, [effectiveCategory, effectiveTag, badgeParam, isSearching, page]);
+  }, [effectiveCategory, effectiveTag, badgeParam, page]);
 
   // placeholderData: keepPreviousData keeps old category items visible while the new
   // fetch is in-flight, preventing the blank/empty flash on mobile filter taps.
   const { data: menuData, isLoading: itemsLoading, isFetching } = useMenu(queryParams, {
     placeholderData: keepPreviousData,
-    enabled: !isDeliveryAppsOnly && !showCategoriesGrid,
+    enabled: !isDeliveryAppsOnly && !showCategoriesGrid && !isSearching,
+  });
+
+  // Full menu cached query for client-side search (enabled only when search box has text)
+  const {
+    data: allSearchItems = [],
+    isLoading: searchItemsLoading,
+    isFetching: searchItemsFetching,
+  } = useAllMenuForSearch({
+    enabled: !isDeliveryAppsOnly && isSearching,
   });
 
   // Manage accumulated items for "Load More" pagination
-  const currentKey = `${isSearching ? "__search__" : effectiveCategory}__${effectiveTag}__${badgeParam}`;
+  const currentKey = `${effectiveCategory}__${effectiveTag}__${badgeParam}`;
 
   // Reset pagination and accumulated state cleanly when current filter key changes
   useEffect(() => {
@@ -300,16 +322,22 @@ export default function MenuPage({ initialMode }) {
     setPage((prev) => prev + 1);
   }
 
-  // Filter items by client-side search query
-  const filteredItems = items.filter((item) => {
-    if (!searchQuery.trim()) return true;
-    const q = searchQuery.toLowerCase();
-    const itemName = localized(item, "name", lang).toLowerCase();
-    const itemDesc = localized(item, "description", lang).toLowerCase();
-    const nameMatch = itemName.includes(q) || (lang === "ar" && item.name?.toLowerCase().includes(q));
-    const descMatch = itemDesc.includes(q) || (lang === "ar" && item.description?.toLowerCase().includes(q));
-    return nameMatch || descMatch;
-  });
+  // Filter items by client-side search query (uses cached full menu when searching)
+  const activeSearchQuery = (debouncedSearchQuery || searchQuery).trim();
+  const filteredItems = useMemo(() => {
+    if (!isSearching) return items;
+    return filterAndSortMenuItems({
+      items: allSearchItems,
+      query: activeSearchQuery,
+      categories,
+      lang,
+      categorySlug: categoryParam,
+      badgeKey: badgeParam,
+    });
+  }, [isSearching, items, allSearchItems, activeSearchQuery, categories, lang, categoryParam, badgeParam]);
+
+  const activeItemsLoading = isSearching ? searchItemsLoading : itemsLoading;
+  const activeIsFetching = isSearching ? searchItemsFetching : isFetching;
 
   const pagination = menuData?.pagination || {};
   const hasMore = pagination.page < pagination.totalPages;
@@ -582,13 +610,13 @@ export default function MenuPage({ initialMode }) {
             </div>
           )}
           {/* Show skeleton during initial load, active filter transition, or fetch */}
-          {(itemsLoading && page === 1) || isTransitioning || (isFetching && page === 1 && filteredItems.length === 0) ? (
+          {(activeItemsLoading && page === 1) || (!isSearching && isTransitioning) || (activeIsFetching && page === 1 && filteredItems.length === 0) ? (
             <div className="menu-section-grid">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="food-card skeleton" style={{ minHeight: 280 }} />
               ))}
             </div>
-          ) : filteredItems.length === 0 && !isFetching && !itemsLoading && !isTransitioning ? (
+          ) : filteredItems.length === 0 && !activeIsFetching && !activeItemsLoading && (isSearching || !isTransitioning) ? (
             // Only show "No Dishes Found" when we are definitively done fetching and idle
             <div className="menu-empty-state">
               <h2 className="heading-md" style={{ marginBottom: 12 }}>
@@ -614,7 +642,7 @@ export default function MenuPage({ initialMode }) {
                 {activeBadge ? t("menu.showFullMenuBtn") : t("menu.resetFilters")}
               </button>
             </div>
-          ) : filteredItems.length === 0 && (isFetching || isTransitioning) ? (
+          ) : filteredItems.length === 0 && (activeIsFetching || (!isSearching && isTransitioning)) ? (
             // Still fetching — show skeleton rather than empty state
             <div className="menu-section-grid">
               {Array.from({ length: 8 }).map((_, i) => (
@@ -623,7 +651,7 @@ export default function MenuPage({ initialMode }) {
             </div>
           ) : (
             <StaggerContainer
-              key={`${categoryParam}__${tagParam}__${badgeParam}__${page}`}
+              key={`${isSearching ? "search" : categoryParam}__${tagParam}__${badgeParam}__${page}`}
               className={`menu-section-grid${categoryParam && !isSearching && !badgeParam ? " menu-section-grid--single-category" : ""}`}
               staggerDelay={0.04}
               animate="visible"
