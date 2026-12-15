@@ -10,6 +10,8 @@ import { useLanguage } from "../hooks/useLanguage.js";
  */
 // client asked to hide the pause button; set to true to restore
 const SHOW_VIDEO_TOGGLE = false;
+// client asked to remove the white fade; set true to restore a soft fade
+const SHOW_VIDEO_FADE = false;
 
 export default function CategoryHeroVideo() {
   const { t } = useLanguage();
@@ -49,10 +51,12 @@ export default function CategoryHeroVideo() {
     };
   }, []);
 
-  const src = isDesktop ? "/videos/category-banner.mp4" : "/videos/category-banner-portrait.mp4";
+  const src = isDesktop
+    ? "/videos/category-banner-v2-desktop.mp4"
+    : "/videos/category-banner-v2-phone.mp4";
   const poster = isDesktop
-    ? "/videos/category-banner-poster.webp"
-    : "/videos/category-banner-portrait-poster.webp";
+    ? "/videos/category-banner-v2-poster-desktop.webp"
+    : "/videos/category-banner-v2-poster-phone.webp";
 
   // IntersectionObserver + tab visibility pause/resume
   useEffect(() => {
@@ -139,13 +143,13 @@ export default function CategoryHeroVideo() {
           playsInline
           preload="metadata"
           autoPlay={!prefersReducedMotion}
-          className="category-hero-video__media"
+          className={`category-hero-video__media${SHOW_VIDEO_FADE ? " category-hero-video__media--with-fade" : ""}`}
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
           onError={() => setHasError(true)}
           aria-hidden="true"
         />
-        <div className="category-hero-video__fade" aria-hidden="true" />
+        {SHOW_VIDEO_FADE && <div className="category-hero-video__fade" aria-hidden="true" />}
         {SHOW_VIDEO_TOGGLE && (
           <button
             type="button"

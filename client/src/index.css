@@ -5784,7 +5784,8 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ── Dine-In Categories Hero Video Banner ─────────────────────────────── */
 .category-hero-video-wrap {
-  margin-bottom: 20px;
+  margin-bottom: 24px;
+  background: var(--paper);
 }
 
 .menu-header-wrap {
@@ -5822,9 +5823,11 @@ h1, h2, h3, h4, h5, h6 {
 
 .category-hero-video {
   position: relative;
-  width: 100%;
-  aspect-ratio: 21 / 9;
-  max-height: 440px;
+  height: min(70vh, 560px);
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 1080 / 1310;
+  margin-inline: auto;
   border-radius: 16px;
   overflow: hidden;
   isolation: isolate;
@@ -5839,6 +5842,10 @@ h1, h2, h3, h4, h5, h6 {
   object-fit: cover;
   object-position: center;
   display: block;
+  transform: scale(1.003);
+}
+
+.category-hero-video__media--with-fade {
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 94%, rgba(0, 0, 0, 0.35) 97%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 94%, rgba(0, 0, 0, 0.35) 97%, transparent 100%);
 }
@@ -5877,7 +5884,7 @@ h1, h2, h3, h4, h5, h6 {
   outline-offset: 2px;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 640px) {
   .category-hero-video-wrap {
     width: 100vw;
     margin-inline: calc(50% - 50vw);
@@ -5886,15 +5893,16 @@ h1, h2, h3, h4, h5, h6 {
   }
 
   .category-hero-video {
-    aspect-ratio: 9 / 16;
-    max-height: 78vh;
-    max-height: 78svh;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    aspect-ratio: 1080 / 1310;
     border-radius: 0;
     box-shadow: none;
     transform: none;
   }
 
-  .category-hero-video__media {
+  .category-hero-video__media--with-fade {
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 88%, rgba(0, 0, 0, 0.35) 95%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 0%, #000 88%, rgba(0, 0, 0, 0.35) 95%, transparent 100%);
   }
