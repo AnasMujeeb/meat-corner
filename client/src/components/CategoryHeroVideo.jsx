@@ -16,6 +16,8 @@ const SHOW_VIDEO_FADE = false;
 export default function CategoryHeroVideo() {
   const { t } = useLanguage();
   const videoRef = useRef(null);
+  const backdropVideoRef = useRef(null);
+  const lastSyncCheckRef = useRef(0);
   const userPausedRef = useRef(false);
 
   const [isDesktop, setIsDesktop] = useState(() => {
@@ -34,6 +36,7 @@ export default function CategoryHeroVideo() {
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const [backdropError, setBackdropError] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -58,9 +61,10 @@ export default function CategoryHeroVideo() {
     ? "/videos/category-banner-v2-poster-desktop.webp"
     : "/videos/category-banner-v2-poster-phone.webp";
 
-  // IntersectionObserver + tab visibility pause/resume
+  // IntersectionObserver + tab visibility pause/resume for foreground + desktop backdrop
   useEffect(() => {
     const el = videoRef.current;
+    const bg = backdropVideoRef.current;
     if (!el || hasError) return;
 
     let isInView = true;
@@ -70,6 +74,15 @@ export default function CategoryHeroVideo() {
       el.play()
         .then(() => setIsPlaying(true))
         .catch(() => setIsPlaying(false));
+      if (bg) {
+        bg.play().catch(() => {});
+      }
+    };
+
+    const pauseBoth = () => {
+      el.pause();
+      bg?.pause();
+      setIsPlaying(false);
     };
 
     const observer =
@@ -81,8 +94,7 @@ export default function CategoryHeroVideo() {
               if (isInView) {
                 tryPlay();
               } else {
-                el.pause();
-                setIsPlaying(false);
+                pauseBoth();
               }
             },
             { threshold: [0, 0.25, 0.5] }
@@ -93,8 +105,7 @@ export default function CategoryHeroVideo() {
 
     const onVisibility = () => {
       if (document.hidden) {
-        el.pause();
-        setIsPlaying(false);
+        pauseBoth();
       } else {
         tryPlay();
       }
@@ -110,20 +121,39 @@ export default function CategoryHeroVideo() {
       observer?.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       el.pause();
+      bg?.pause();
     };
-  }, [src, prefersReducedMotion, hasError]);
+  }, [src, isDesktop, prefersReducedMotion, hasError, backdropError]);
+
+  function handleTimeUpdate() {
+    const el = videoRef.current;
+    const bg = backdropVideoRef.current;
+    if (!el || !bg) return;
+    const now = Date.now();
+    if (now - lastSyncCheckRef.current < 1000) return;
+    lastSyncCheckRef.current = now;
+    if (Math.abs(bg.currentTime - el.currentTime) > 0.5) {
+      bg.currentTime = el.currentTime;
+    }
+  }
 
   function handleTogglePlay() {
     const el = videoRef.current;
+    const bg = backdropVideoRef.current;
     if (!el) return;
     if (el.paused) {
       userPausedRef.current = false;
       el.play()
         .then(() => setIsPlaying(true))
         .catch(() => setIsPlaying(false));
+      if (bg) {
+        bg.currentTime = el.currentTime;
+        bg.play().catch(() => {});
+      }
     } else {
       userPausedRef.current = true;
       el.pause();
+      bg?.pause();
       setIsPlaying(false);
     }
   }
@@ -133,6 +163,34 @@ export default function CategoryHeroVideo() {
   return (
     <div className="category-hero-video-wrap">
       <div className="category-hero-video">
+        {isDesktop && !backdropError && (
+          <>
+            {prefersReducedMotion ? (
+              <div
+                className="category-hero-video__backdrop category-hero-video__backdrop--poster"
+                style={{ backgroundImage: `url(${poster})` }}
+                aria-hidden="true"
+              />
+            ) : (
+              <video
+                ref={backdropVideoRef}
+                key={`backdrop-${src}`}
+                src={src}
+                poster={poster}
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                autoPlay
+                tabIndex={-1}
+                aria-hidden="true"
+                className="category-hero-video__backdrop"
+                onError={() => setBackdropError(true)}
+              />
+            )}
+            <div className="category-hero-video__backdrop-tint" aria-hidden="true" />
+          </>
+        )}
         <video
           ref={videoRef}
           key={src}
@@ -144,6 +202,7 @@ export default function CategoryHeroVideo() {
           preload="metadata"
           autoPlay={!prefersReducedMotion}
           className={`category-hero-video__media${SHOW_VIDEO_FADE ? " category-hero-video__media--with-fade" : ""}`}
+          onTimeUpdate={isDesktop ? handleTimeUpdate : undefined}
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
           onError={() => setHasError(true)}
