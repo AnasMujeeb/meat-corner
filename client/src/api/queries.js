@@ -57,6 +57,36 @@ export function useMenu(params = {}, extraOptions = {}) {
   });
 }
 
+export function useAllMenuForSearch({ enabled = false } = {}) {
+  return useQuery({
+    queryKey: ["public", "menu", "all-for-search"],
+    queryFn: async () => {
+      const allItems = [];
+      const seenIds = new Set();
+      let page = 1;
+      let totalPages = 1;
+
+      do {
+        const res = await api.menu({ page, limit: 100 });
+        const pageItems = res.data || res.items || [];
+        for (const item of pageItems) {
+          const id = item._id || item.slug;
+          if (id && !seenIds.has(id)) {
+            seenIds.add(id);
+            allItems.push(item);
+          }
+        }
+        totalPages = res.totalPages || res.pagination?.totalPages || 1;
+        page += 1;
+      } while (page <= totalPages);
+
+      return allItems;
+    },
+    enabled,
+    staleTime: FIVE_MINUTES,
+  });
+}
+
 export function useMenuItem(slug) {
   return useQuery({
     queryKey: ["public", "menuItem", slug],
