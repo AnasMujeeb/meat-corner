@@ -5784,6 +5784,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ── Dine-In Categories Hero Video Banner ─────────────────────────────── */
 .category-hero-video-wrap {
+  --hero-fade-size: 3%;
   margin-bottom: 24px;
   background: var(--paper);
 }
@@ -5876,8 +5877,18 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .category-hero-video__media--with-fade {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 94%, rgba(0, 0, 0, 0.35) 97%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 94%, rgba(0, 0, 0, 0.35) 97%, transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 calc(100% - var(--hero-fade-size, 3%)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 calc(100% - var(--hero-fade-size, 3%)),
+    transparent 100%
+  );
 }
 
 .category-hero-video__fade {
@@ -5916,6 +5927,7 @@ h1, h2, h3, h4, h5, h6 {
 
 @media (max-width: 640px) {
   .category-hero-video-wrap {
+    --hero-fade-size: 4%;
     width: 100vw;
     margin-inline: calc(50% - 50vw);
     margin-bottom: 20px;
@@ -5937,11 +5949,6 @@ h1, h2, h3, h4, h5, h6 {
     height: 100%;
     border-radius: 0;
     box-shadow: none;
-  }
-
-  .category-hero-video__media--with-fade {
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 88%, rgba(0, 0, 0, 0.35) 95%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 88%, rgba(0, 0, 0, 0.35) 95%, transparent 100%);
   }
 }
 
