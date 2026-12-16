@@ -1,5 +1,4 @@
 import { BADGES } from "../constants/badges.js";
-import { localized } from "./localization.js";
 
 /**
  * Searchable fields (long descriptions intentionally excluded to avoid irrelevant matches).
@@ -123,33 +122,28 @@ export function matchesSearchQuery(item, query, categoryById) {
 }
 
 /**
- * Filter, scope, deduplicate, and rank menu items for client-side search.
- * Rank order:
- *   0 = name starts with query
- *   1 = name contains query
- *   2 = matched via other searchable fields (category, badge, tag)
+ * Filter, scope, and deduplicate menu items for client-side search.
+ * - Landing search (no categorySlug/badgeKey): ordered by admin category order first
+ *   (earliest category if an item is in multiple categories), then admin item order.
+ * - Category (?category=...) or badge (?badge=...) search: filtered only, preserving
+ *   the exact order returned by the menu API (no re-ranking).
  */
 export function filterAndSortMenuItems({
   items = [],
   query = "",
   categories = [],
-  lang = "en",
   categorySlug = "",
   badgeKey = "",
 }) {
   const categoryById = new Map(categories.map((c) => [String(c._id), c]));
+  const categoryIndexById = new Map(categories.map((c, idx) => [String(c._id), idx]));
   const activeCategoryObj = categorySlug
     ? categories.find((c) => c.slug === categorySlug || String(c._id) === categorySlug)
     : null;
 
   const seenIds = new Set();
   const normQuery = normalizeSearchText(query);
-  const singularQuery = normQuery
-    .split(" ")
-    .map(singularizeWord)
-    .join(" ");
-
-  const ranked = [];
+  const results = [];
 
   items.forEach((item, originalIndex) => {
     const id = String(item._id || item.slug || originalIndex);
@@ -167,29 +161,25 @@ export function filterAndSortMenuItems({
 
     if (!matchesSearchQuery(item, normQuery, categoryById)) return;
 
-    const primaryName = normalizeSearchText(localized(item, "name", lang));
-    const fallbackName = normalizeSearchText(item.name);
-
-    let rank = 2;
-    if (
-      normQuery &&
-      (primaryName.startsWith(normQuery) ||
-        fallbackName.startsWith(normQuery) ||
-        (singularQuery && (primaryName.startsWith(singularQuery) || fallbackName.startsWith(singularQuery))))
-    ) {
-      rank = 0;
-    } else if (
-      normQuery &&
-      (primaryName.includes(normQuery) ||
-        fallbackName.includes(normQuery) ||
-        (singularQuery && (primaryName.includes(singularQuery) || fallbackName.includes(singularQuery))))
-    ) {
-      rank = 1;
+    // Earliest category position in admin category order
+    const catIds = [
+      getCategoryId(item.category),
+      ...(Array.isArray(item.extraCategories) ? item.extraCategories.map(getCategoryId) : []),
+    ].filter(Boolean);
+    let earliestCatIdx = categories.length;
+    for (const cid of catIds) {
+      const idx = categoryIndexById.get(cid);
+      if (idx !== undefined && idx < earliestCatIdx) {
+        earliestCatIdx = idx;
+      }
     }
 
-    ranked.push({ item, rank, originalIndex });
+    results.push({ item, earliestCatIdx, originalIndex });
   });
 
-  ranked.sort((a, b) => a.rank - b.rank || a.originalIndex - b.originalIndex);
-  return ranked.map((r) => r.item);
+  if (!categorySlug && !badgeKey) {
+    results.sort((a, b) => a.earliestCatIdx - b.earliestCatIdx || a.originalIndex - b.originalIndex);
+  }
+
+  return results.map((r) => r.item);
 }
