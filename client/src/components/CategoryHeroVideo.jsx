@@ -10,8 +10,8 @@ import { useLanguage } from "../hooks/useLanguage.js";
  */
 // client asked to hide the pause button; set to true to restore
 const SHOW_VIDEO_TOGGLE = false;
-// client asked to remove the white fade; set true to restore a soft fade
-const SHOW_VIDEO_FADE = false;
+// client asked for a very light bottom fade; set false to disable
+const SHOW_VIDEO_FADE = true;
 
 export default function CategoryHeroVideo() {
   const { t } = useLanguage();
